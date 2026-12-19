@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>protonmail-mcp</AssemblyName>
+    <RootNamespace>ProtonMailBridgeMcpServer</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ProtonMailBridgeMcpServer.Tests" />
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.5.0" />
+    <PackageReference Include="MailKit" Version="5.1.1" />
+  </ItemGroup>
+</Project>

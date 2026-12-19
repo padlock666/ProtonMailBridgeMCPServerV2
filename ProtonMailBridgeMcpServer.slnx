@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ProtonMailBridgeMcpServer/ProtonMailBridgeMcpServer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ProtonMailBridgeMcpServer.Tests/ProtonMailBridgeMcpServer.Tests.csproj" />
+  </Folder>
+</Solution>

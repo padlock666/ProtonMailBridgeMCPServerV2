@@ -1,6 +1,6 @@
 # Technical design for Proton Mail Bridge MCP Server
 
-**Status** — agreed design for the first release. No implementation or live Bridge compatibility tests exist yet. [PLAN.md](PLAN.md) tracks delivery. [README.md](../README.md) describes the user workflow.
+**Status** — implemented for Linux x64 and tested offline. Live Bridge and desktop compatibility remain unverified. [PLAN.md](PLAN.md) tracks delivery. [README.md](../README.md) describes the user workflow.
 
 ## Product boundary
 
@@ -70,7 +70,7 @@ tests/ProtonMailBridgeMcpServer.Tests/
 | --- | --- |
 | [ModelContextProtocol.Core 2.5.0](https://www.nuget.org/packages/ModelContextProtocol.Core/2.5.0) | [Official C# SDK maintained with Microsoft](https://github.com/modelcontextprotocol/csharp-sdk). Use its low-level stdio server without a web host or extra DI framework. |
 | [MailKit 5.1.1](https://www.nuget.org/packages/MailKit) | IMAP, TLS, UID search and selective fetches. Its transitive [MimeKit.Core](https://www.nuget.org/packages/MimeKit.Core) supplies MIME decoding and HtmlToText. Avoid a custom protocol parser. |
-| .NET 10 platform | System.Text.Json, I/O, X509Certificate2, native interop, timeouts and cancellation. Hand-parse the small CLI. Use Microsoft MSTest in the test project only. |
+| .NET 10 platform | System.Text.Json, I/O, X509Certificate2, native interop, timeouts and cancellation. Hand-parse the small CLI. Use Microsoft MSTest 4.0.1 in the test project only. |
 | Linux system libraries | Use the installed libsecret and GLib directly. No spawned credential helper or additional D-Bus package. |
 
 The first two rows are the only direct runtime NuGet references. Recheck availability and advisories at restore. Record any necessary version change and its rationale. Prefer the standard library, then Microsoft packages, before adding dependencies.
@@ -101,7 +101,7 @@ Use the [README settings example](../README.md#3-configure-the-mailbox) as the c
 | `Imap.Host`, `Imap.Port` | Only `127.0.0.1`, port 1143 by default, integer 1–65535. |
 | `Imap.Username` | Required nonempty Bridge mailbox username. |
 | `Imap.Security` | `StartTls` by default, or `SslOnConnect`. No downgrade or opportunistic TLS. |
-| `Imap.CertificatePath` | Default `bridge-cert.pem` in the configuration directory. Require a readable public PEM certificate. Reject private key material. |
+| `Imap.CertificatePath` | Default `bridge-cert.pem` in the configuration directory. Require a readable PEM file containing exactly one public certificate. Reject private key material. |
 | `Imap.TimeoutSeconds` | Positive integer, default 30. |
 | `Downloads.Directory` | Default `~/Downloads/ProtonMail`. A tool cannot override it. |
 | `Downloads.MaximumSizeMB` | Positive integer, default 25. Count decoded bytes using 1,048,576 bytes per unit and checked arithmetic. |
@@ -163,14 +163,14 @@ Prefer plain text. Return explicitly requested HTML only as an inert string. Nev
 - Across folders collapse duplicate views only for matching Internet Message-ID, sender, sent date and size. Keep uncertain matches, especially missing Message-ID. Choose a deterministic representative in mailbox name order. Never merge messages by subject alone.
 - Order summary results by IMAP internal date descending, then mailbox name and UID for stability. Return `date` from the message Date header when valid, otherwise the internal date. Emit timestamps in UTC. Use calendar-day IMAP INTERNALDATE comparisons for `since` and `before`.
 - Use a bounded per-process snapshot of ordered identifiers for paging. Cursors are random opaque tokens bound to operation, identity, filters and mailbox generations. Retain at most 16 snapshots for five minutes. Reuse the same arguments with the cursor. Return `invalid_cursor` for expired or mismatched tokens, including after restart. Remove vanished hits, report incomplete results and never reuse a stale UID.
-- The following initial limits are implementation defaults to validate with large synthetic mailboxes. Per request, allow 2,000 candidate summaries, 100 locally decoded messages and 10 MiB of decoded search text. Stop at a budget or deadline and flag incomplete work. Search large folders in newest UID batches, filtering before truncating when possible. A cursor pages known hits only. If further candidate processing could change the ordering, the reported order applies to the scanned subset. On incomplete scans advise narrowing the mailbox or dates. No hidden persistent index.
+- The following initial limits are implementation defaults to validate with large synthetic mailboxes. Per request, allow 2,000 candidate summaries, 100 locally decoded messages and 10 MiB of decoded search text. Stop at a budget or deadline and flag incomplete work. If the deadline expires before any hits or completed folders, return `timeout`. Caller cancellation always interrupts the scan. Search large folders in newest UID batches, filtering before truncating when possible. A cursor pages known hits only. If further candidate processing could change the ordering, the reported order applies to the scanned subset. On incomplete scans advise narrowing the mailbox or dates. No hidden persistent index.
 - Prefer plain text in multipart/alternative and fall back to MimeKit HTML-to-text conversion. Decode transfer encoding, charset and encoded words. Skip attached messages and file parts when choosing the body. Raw HTML is opt-in and inert. Bound any single decoded body to 5 MiB and report truncation. Never fetch unrelated attachment payloads while reading a body.
 
 ### Attachment writes
 
 Use BODYSTRUCTURE to identify attachment dispositions, named non-body parts and inline resources. Exclude inline resources by default. Allow an explicit inline selection returned by `list_attachments`. Handle a missing name with a safe generated basename. Treat MIME type and filename as untrusted claims. Encoded byte counts are informational and can differ from decoded size.
 
-Resolve only the configured destination. Create a private directory if missing. Require ownership by the current user, refuse symlink traversal and unsafe directory permissions. Use directory-relative no-follow file operations on Linux to resist path swaps. Strip path components, control characters and unsafe names, reject traversal, bound filename length, and fall back to a generated name if necessary.
+Resolve only the configured destination. Create a private directory if missing. Require ownership by the current user and mode 0700 on the destination. Refuse symlink traversal, ancestors owned by other non-root users and shared writable ancestors without the sticky bit. Use directory-relative no-follow file operations on Linux to resist path swaps. Verify directory and file identities using `statx` before publication with `renameat2(RENAME_NOREPLACE)`. Strip path components, control characters and unsafe names, reject traversal, bound filename length, and fall back to a generated name if necessary.
 
 Stream the selected part using bounded partial IMAP peek reads and incremental transfer decoding. Enforce the decoded byte limit while writing into a unique, exclusively created private temporary file (0600) inside the destination. On success atomically publish without replacement, adding a numeric suffix on collisions. On cancellation, timeout, malformed content, overflow or I/O failure remove the partial file. Never follow an existing destination symlink. Never open, execute or extract the downloaded content.
 

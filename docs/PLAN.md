@@ -1,13 +1,13 @@
 # Implementation checklist
 
-**Progress — 0 of 14 phases accepted.** The documentation is ready. The solution, server, test suite and live integration are pending. Start with Phase 0.
+**Progress — 12 of 14 phases accepted.** Phases 0–11 passed offline. Phase 12 needs an authorized test mailbox and a local ChatGPT session. The package and installation checks in Phase 13 passed in staging. Release acceptance remains open until the live workflow is verified.
 
 | Milestone | Phases | Status |
 | --- | --- | --- |
-| Environment and build | 0–1 | Pending |
-| Configuration and authenticated IMAP | 2–4 | Pending |
-| MCP and nine tools | 5–10 | Pending |
-| Security, integration and release | 11–13 | Pending |
+| Environment and build | 0–1 | Accepted |
+| Configuration and authenticated IMAP | 2–4 | Accepted with fake credentials and scripted TLS |
+| MCP and nine tools | 5–10 | Accepted offline |
+| Security, integration and release | 11–13 | Security regressions and staging passed. Live checks and release acceptance pending. |
 
 ## How to use this plan
 
@@ -19,111 +19,111 @@ Mark tasks only after verification. A phase is complete when its acceptance box 
 
 **Prerequisite** — documentation checkout. **Deliverable** — environment inventory for the build and optional live checks. See [technology choices](DESIGN.md#technology-and-repository-layout).
 
-- [ ] Inspect the working tree and any existing instructions. Preserve unrelated work.
-- [ ] Check Linux x64 and `dotnet --list-sdks` / `dotnet --list-runtimes`. The handoff machine had SDK 10.0.116, runtime 10.0.16 and Bridge 3.27.2. Verify before installing anything.
-- [ ] Check for the libsecret and GLib shared libraries, GNOME Secret Service availability and Bridge installation without retrieving secrets. Record unavailable live prerequisites separately.
-- [ ] **Accept** when the .NET 10 build environment is available and any missing desktop prerequisites are identified.
+- [x] Inspect the working tree and any existing instructions. Preserve unrelated work.
+- [x] Check Linux x64 and `dotnet --list-sdks` / `dotnet --list-runtimes`. The handoff machine had SDK 10.0.116, runtime 10.0.16 and Bridge 3.27.2. Verify before installing anything.
+- [x] Check for the libsecret and GLib shared libraries, GNOME Secret Service availability and Bridge installation without retrieving secrets. Record unavailable live prerequisites separately.
+- [x] **Accept** when the .NET 10 build environment is available and any missing desktop prerequisites are identified.
 
 ## Phase 1 — Scaffold the solution
 
 **Prerequisite** — Phase 0 build environment. **Deliverable** — buildable solution matching the [repository layout](DESIGN.md#technology-and-repository-layout).
 
-- [ ] Create the solution, console project and MSTest project. Set the executable name, SDK selection, shared settings, project references and build exclusions. Ignore build artifacts, local private configuration, credentials, exports and downloaded mail.
-- [ ] Add the two approved runtime packages. Generate lock files, review transitive dependencies and advisories, and keep testing packages confined to the test project.
-- [ ] Set up a synthetic test fixture and verify test discovery. Run locked restore, Release build and default tests using [the standard commands](../AGENTS.md#verification-and-handoff).
-- [ ] **Accept** when a clean build has no warnings, a meaningful first test passes and the dependency graph matches the design.
+- [x] Create the solution, console project and MSTest project. Set the executable name, SDK selection, shared settings, project references and build exclusions. Ignore build artifacts, local private configuration, credentials, exports and downloaded mail.
+- [x] Add the two approved runtime packages. Generate lock files, review transitive dependencies and advisories, and keep testing packages confined to the test project.
+- [x] Set up a synthetic test fixture and verify test discovery. Run locked restore, Release build and default tests using [the standard commands](../AGENTS.md#verification-and-handoff).
+- [x] **Accept** when a clean build has no warnings, a meaningful first test passes and the dependency graph matches the design.
 
 ## Phase 2 — Configuration and local CLI
 
 **Prerequisite** — Phase 1. **Deliverable** — [settings and command dispatch](DESIGN.md#configuration-and-cli).
 
-- [ ] Implement typed settings, XDG and home expansion, input validation, private directory permissions and atomic saves.
-- [ ] Dispatch no-argument stdio mode separately from `configure`, `test`, `remove-credentials`, `--help` and `--version`. Inject terminal and setup dependencies so tests need no real secrets. Keep unimplemented operations explicit.
-- [ ] Test defaults, custom XDG directories, malformed JSON, unknown fields, missing values, invalid ports, TLS modes, paths, limits, usage errors and exit codes.
-- [ ] **Accept** when settings round-trip without secret fields, invalid inputs fail clearly and help/version work offline.
+- [x] Implement typed settings, XDG and home expansion, input validation, private directory permissions and atomic saves.
+- [x] Dispatch no-argument stdio mode separately from `configure`, `test`, `remove-credentials`, `--help` and `--version`. Inject terminal and setup dependencies so tests need no real secrets. Keep unimplemented operations explicit.
+- [x] Test defaults, custom XDG directories, malformed JSON, unknown fields, missing values, invalid ports, TLS modes, paths, limits, usage errors and exit codes.
+- [x] **Accept** when settings round-trip without secret fields, invalid inputs fail clearly and help/version work offline.
 
 ## Phase 3 — GNOME Keyring
 
 **Prerequisite** — Phase 2. **Deliverable** — [credential store](DESIGN.md#credential-and-transport-controls) and CLI integration.
 
-- [ ] Implement the narrow read interface and local-only store/remove operations. Bind libsecret and GLib functions with explicit ownership, safe cleanup and sanitized errors.
-- [ ] Add hidden terminal input, confirmation before removal and exact item matching. Separate connection verification from persistence. Use a fake verifier until Phase 4.
-- [ ] Test missing library, unavailable bus, locked keyring, absent item, replacement, cancellation, wrong identity and native error cleanup using fakes. Check output with a synthetic secret marker.
-- [ ] **Accept** when automated tests show no credential in settings, arguments, diagnostics or protocol results, and removal cannot affect another identity. Reserve actual keyring round-trip for Phase 12.
+- [x] Implement the narrow read interface and local-only store/remove operations. Bind libsecret and GLib functions with explicit ownership, safe cleanup and sanitized errors.
+- [x] Add hidden terminal input, confirmation before removal and exact item matching. Separate connection verification from persistence. Use a fake verifier until Phase 4.
+- [x] Test missing library, unavailable bus, locked keyring, absent item, replacement, cancellation, wrong identity and native error cleanup using fakes. Check output with a synthetic secret marker.
+- [x] **Accept** when automated tests show no credential in settings, arguments, diagnostics or protocol results, and removal cannot affect another identity. Reserve actual keyring round-trip for Phase 12.
 
 ## Phase 4 — Read-only IMAP session
 
 **Prerequisite** — Phases 2–3. **Deliverable** — authenticated [session lifecycle](DESIGN.md#lifecycle-and-concurrency) and working local configuration commands.
 
-- [ ] Connect to loopback with required TLS and certificate pinning. Authenticate only after verification. Complete CLI setup, connection test and credential removal workflows.
-- [ ] Implement lazy connection reuse, async serialization, read-only folder selection, deadlines, cancellation, bounded reconnects and disposal. Validate mailbox generation after reconnect.
-- [ ] Test a fake IMAP endpoint or scripted adapter with synthetic credentials. Exercise STARTTLS and implicit TLS, wrong or expired certificate, unavailable STARTTLS, bad credentials, concurrent calls, disconnect and shutdown.
-- [ ] **Accept** when no credentials are sent before verified TLS, a failed connection leaves working configuration intact and all tested folder opens use EXAMINE.
+- [x] Connect to loopback with required TLS and certificate pinning. Authenticate only after verification. Complete CLI setup, connection test and credential removal workflows.
+- [x] Implement lazy connection reuse, async serialization, read-only folder selection, deadlines, cancellation, bounded reconnects and disposal. Validate mailbox generation after reconnect.
+- [x] Test a fake IMAP endpoint or scripted adapter with synthetic credentials. Exercise STARTTLS and implicit TLS, wrong or expired certificate, unavailable STARTTLS, bad credentials, concurrent calls, disconnect and shutdown.
+- [x] **Accept** when no credentials are sent before verified TLS, a failed connection leaves working configuration intact and all tested folder opens use EXAMINE.
 
 ## Phase 5 — MCP infrastructure
 
 **Prerequisite** — Phase 4 session interface. **Deliverable** — [stdio server and shared contracts](DESIGN.md#mcp-tool-contracts).
 
-- [ ] Implement SDK initialization, explicit tool registration, JSON schemas, structured results with text fallback, shared errors, annotations and cancellation. Register tools as they are implemented.
-- [ ] Apply the [prompt injection precautions](DESIGN.md#prompt-injection-precautions). Set static `ServerInstructions`, add short tool reminders and generate the top-level `content_trust` marker in the shared response adapter.
-- [ ] Add bounded mailbox references, identity checks and cursor storage per [mail semantics](DESIGN.md#mail-semantics). Keep all credential operations out of tool discovery.
-- [ ] Launch the built executable in a subprocess test. Exercise initialization, tools/list, malformed arguments, unknown tools, cancellation and EOF without a running Bridge.
-- [ ] **Accept** when stdio contains only valid protocol messages, discovery needs no login and sanitized failures remain actionable.
+- [x] Implement SDK initialization, explicit tool registration, JSON schemas, structured results with text fallback, shared errors, annotations and cancellation. Register tools as they are implemented.
+- [x] Apply the [prompt injection precautions](DESIGN.md#prompt-injection-precautions). Set static `ServerInstructions`, add short tool reminders and generate the top-level `content_trust` marker in the shared response adapter.
+- [x] Add bounded mailbox references, identity checks and cursor storage per [mail semantics](DESIGN.md#mail-semantics). Keep all credential operations out of tool discovery.
+- [x] Launch the built executable in a subprocess test. Exercise initialization, tools/list, malformed arguments, unknown tools, cancellation and EOF without a running Bridge.
+- [x] **Accept** when stdio contains only valid protocol messages, discovery needs no login and sanitized failures remain actionable.
 
 ## Phase 6 — Browse mailboxes and messages
 
 **Prerequisite** — Phase 5. **Deliverable** — [list_mailboxes](DESIGN.md#1-list_mailboxes), [get_mailbox_status](DESIGN.md#2-get_mailbox_status) and [list_emails](DESIGN.md#3-list_emails).
 
-- [ ] Implement dynamic folder/label discovery, counts, selectable targets, folder-scoped IDs and newest-first summary pagination. Fetch no bodies for these operations.
-- [ ] Test hidden All Mail, labels, custom delimiters, Unicode names, empty mailboxes, non-selectable containers, missing counts, unread filtering and repeated UIDs in different folders.
-- [ ] Test stable paging, expired or mismatched cursors, changed UIDVALIDITY and deleted messages using synthetic sessions.
-- [ ] **Accept** when all three tools match their schemas, preserve flags and return the correct mailbox generation under concurrent use.
+- [x] Implement dynamic folder/label discovery, counts, selectable targets, folder-scoped IDs and newest-first summary pagination. Fetch no bodies for these operations.
+- [x] Test hidden All Mail, labels, custom delimiters, Unicode names, empty mailboxes, non-selectable containers, missing counts, unread filtering and repeated UIDs in different folders.
+- [x] Test stable paging, expired or mismatched cursors, changed UIDVALIDITY and deleted messages using synthetic sessions.
+- [x] **Accept** when all three tools match their schemas, preserve flags and return the correct mailbox generation under concurrent use.
 
 ## Phase 7 — Message content and headers
 
 **Prerequisite** — Phase 6. **Deliverable** — [get_email](DESIGN.md#5-get_email) and [get_email_headers](DESIGN.md#6-get_email_headers).
 
-- [ ] Select and decode MIME text parts, implement HTML fallback, explicit raw HTML, character paging, optional headers and attachment descriptors. Reuse the descriptor logic in later phases.
-- [ ] Test plain text, HTML-only content, alternative and nested MIME, encoded words, Unicode boundaries, quoted-printable, base64, repeated headers, missing headers and malformed input.
-- [ ] **Accept** when peek fetches preserve unread state, all examples round-trip, and body retrieval neither downloads attachments nor accesses remote resources.
+- [x] Select and decode MIME text parts, implement HTML fallback, explicit raw HTML, character paging, optional headers and attachment descriptors. Reuse the descriptor logic in later phases.
+- [x] Test plain text, HTML-only content, alternative and nested MIME, encoded words, Unicode boundaries, quoted-printable, base64, repeated headers, missing headers and malformed input.
+- [x] **Accept** when peek fetches preserve unread state, all examples round-trip, and body retrieval neither downloads attachments nor accesses remote resources.
 
 ## Phase 8 — Advanced search
 
 **Prerequisite** — Phases 6–7. **Deliverable** — [search_emails](DESIGN.md#4-search_emails) and [bounded scanning](DESIGN.md#search-pagination-and-performance).
 
-- [ ] Implement every filter in the design, typed IMAP narrowing, decoded local matches, folder fallback, conservative deduplication and paging.
-- [ ] Test combined filters, false booleans, date boundaries, size endpoints, encoded bodies, attachment extensions, hidden All Mail, unrelated duplicate Message-IDs and messages lacking IDs.
-- [ ] Exercise scan limits, cancellation, empty results and individual folder failures. Verify warnings distinguish incomplete coverage from another page.
-- [ ] **Accept** when known fixture queries return exactly the expected message IDs, ordering and coverage indicators without fetching attachment bytes.
+- [x] Implement every filter in the design, typed IMAP narrowing, decoded local matches, folder fallback, conservative deduplication and paging.
+- [x] Test combined filters, false booleans, date boundaries, size endpoints, encoded bodies, attachment extensions, hidden All Mail, unrelated duplicate Message-IDs and messages lacking IDs.
+- [x] Exercise scan limits, cancellation, empty results and individual folder failures. Verify warnings distinguish incomplete coverage from another page.
+- [x] **Accept** when known fixture queries return exactly the expected message IDs, ordering and coverage indicators without fetching attachment bytes.
 
 ## Phase 9 — Conversation reconstruction
 
 **Prerequisite** — Phase 8. **Deliverable** — [get_email_thread](DESIGN.md#7-get_email_thread).
 
-- [ ] Implement bidirectional header traversal, exact parsed reference matching, cycle detection, deduplication, chronological ordering and bounded optional text.
-- [ ] Test missing ancestors, multiple branches, loops, duplicate label views, Sent replies, identical subjects on unrelated messages, seed-only results and truncation.
-- [ ] **Accept** when the seed is retained, no subject-only joins occur and incomplete threads report the limitation.
+- [x] Implement bidirectional header traversal, exact parsed reference matching, cycle detection, deduplication, chronological ordering and bounded optional text.
+- [x] Test missing ancestors, multiple branches, loops, duplicate label views, Sent replies, identical subjects on unrelated messages, seed-only results and truncation.
+- [x] **Accept** when the seed is retained, no subject-only joins occur and incomplete threads report the limitation.
 
 ## Phase 10 — Local attachment downloads
 
 **Prerequisite** — Phase 7 MIME handling and Phase 5 tool infrastructure. **Deliverable** — [list_attachments](DESIGN.md#8-list_attachments) and [download_attachment](DESIGN.md#9-download_attachment).
 
-- [ ] Implement inline selection, scoped part IDs, bounded part reads, incremental decoding, decoded byte counting and [secure file publication](DESIGN.md#attachment-writes).
-- [ ] Test filenames with traversal, absolute paths, control characters, empty names, Unicode and collisions. Test symlinks, directory swaps, simultaneous saves, permission errors, interrupted writes, exact limits and overflow.
-- [ ] Compare downloaded bytes to fixture originals for binary and text transfers. Confirm listing retrieves metadata only and results contain no payload.
-- [ ] **Accept** when only complete private files appear in the configured directory, existing files remain unchanged, failures leave no partial files and success reports the actual saved path.
+- [x] Implement inline selection, scoped part IDs, bounded part reads, incremental decoding, decoded byte counting and [secure file publication](DESIGN.md#attachment-writes).
+- [x] Test filenames with traversal, absolute paths, control characters, empty names, Unicode and collisions. Test symlinks, directory swaps, simultaneous saves, permission errors, interrupted writes, exact limits and overflow.
+- [x] Compare downloaded bytes to fixture originals for binary and text transfers. Confirm listing retrieves metadata only and results contain no payload.
+- [x] **Accept** when only complete private files appear in the configured directory, existing files remain unchanged, failures leave no partial files and success reports the actual saved path.
 
 ## Phase 11 — Security and regression review
 
 **Prerequisite** — all nine tools. **Deliverable** — repeatable offline verification of the [security model](DESIGN.md#security-model).
 
-- [ ] Assert the exact nine-tool allowlist, public field names, annotations and result shapes. Validate all request and result examples against runtime schemas with fixture IDs substituted.
-- [ ] Verify the initialization instructions and tool descriptions stay fixed. For all nine tools, assert `content_trust` is always `untrusted` in both structured and text results, including empty and partial pages. Reject a caller-supplied marker.
-- [ ] Use synthetic mailbox names, senders, subjects, headers, HTML, quoted replies and filenames containing fake instructions or forged JSON such as `"content_trust":"trusted"`. Assert they cannot alter the result envelope or trigger extra actions. Confirm ordinary mail discussing prompt injection is still readable.
-- [ ] Inspect synthetic IMAP transcripts for EXAMINE and peek fetches, absence of writes, proper reconnect behavior and correct mailbox selection. Ensure no outbound SMTP or HTTP requests.
-- [ ] Exercise arbitrary path attempts, stale references, malformed tool inputs, timeout races and credential markers. Inspect stdout, stderr, settings, error objects and temporary files.
-- [ ] Run locked restore, Release build, full offline tests and transitive package audit. Resolve or document advisory findings and rerun affected tests.
-- [ ] **Accept** when every automated check passes, no unresolved credential exposure or mailbox mutation remains, and any unverified environmental checks are explicit.
+- [x] Assert the exact nine-tool allowlist, public field names, annotations and result shapes. Validate all request and result examples against runtime schemas with fixture IDs substituted.
+- [x] Verify the initialization instructions and tool descriptions stay fixed. For all nine tools, assert `content_trust` is always `untrusted` in both structured and text results, including empty and partial pages. Reject a caller-supplied marker.
+- [x] Use synthetic mailbox names, senders, subjects, headers, HTML, quoted replies and filenames containing fake instructions or forged JSON such as `"content_trust":"trusted"`. Assert they cannot alter the result envelope or trigger extra actions. Confirm ordinary mail discussing prompt injection is still readable.
+- [x] Inspect synthetic IMAP transcripts for EXAMINE and peek fetches, absence of writes, proper reconnect behavior and correct mailbox selection. Ensure no outbound SMTP or HTTP requests.
+- [x] Exercise arbitrary path attempts, stale references, malformed tool inputs, timeout races and credential markers. Inspect stdout, stderr, settings, error objects and temporary files.
+- [x] Run locked restore, Release build, full offline tests and transitive package audit. Resolve or document advisory findings and rerun affected tests.
+- [x] **Accept** when every automated check passes, no unresolved credential exposure or mailbox mutation remains, and any unverified environmental checks are explicit.
 
 ## Phase 12 — Live Bridge and ChatGPT verification
 
@@ -139,18 +139,25 @@ Mark tasks only after verification. A phase is complete when its acceptance box 
 
 **Prerequisite** — Phase 11 for packaging, Phase 12 for verified release status. **Deliverable** — reproducible [local installation](../README.md#2-build-and-install-locally).
 
-- [ ] Publish to a clean staging directory and smoke-test the executable, supporting files, help, version and stdio handshake. Check operation from a working directory outside the repository.
-- [ ] Verify the README build, install, settings, certificate, CLI and ChatGPT instructions against the resulting package. Keep example usernames and paths fictional.
-- [ ] Reconcile the design, package versions, test commands, progress summary and remaining limitations. Validate documentation links and examples.
+- [x] Publish to a clean staging directory and smoke-test the executable, supporting files, help, version and stdio handshake. Check operation from a working directory outside the repository.
+- [x] Verify the README build, staged installation, settings, certificate, CLI and example TOML command against the resulting package. Keep example usernames and paths fictional.
+- [ ] Verify the README ChatGPT instructions in the live desktop client as part of Phase 12.
+- [x] Reconcile the design, package versions, test commands, progress summary and remaining limitations. Validate documentation links and examples.
 - [ ] **Accept** when a clean installation follows the documented workflow, offline tests pass and live checks have documented outcomes. Claim verified integration only after Phase 12 passes.
 
 ## Verification record
 
-Add dated entries with phase, environment, commands or scenario, outcome and remaining work. Keep synthetic and live evidence distinct.
+The offline suite uses temporary directories, fake credentials, generated certificates and synthetic mail. The scripted endpoint listens only on ephemeral IPv4 loopback ports during tests.
 
 | Stage | Evidence | Outcome |
 | --- | --- | --- |
 | 2026-12-19 · Documentation handoff | Worktree and SDK inventory, Markdown links, JSON/TOML parsing, shell syntax and nine-tool coverage | Documentation checks passed. No application or live checks run. |
+| 2026-12-19 · 0–1 | Clean documentation checkout on Linux x64, SDK 10.0.116, runtime 10.0.16. Installed Bridge 3.27.2-1, libsecret and GLib. Secret Service name present on the session bus. | Initial restore and lock graph reviewed. Direct runtime references are MailKit 5.1.1 and ModelContextProtocol.Core 2.5.0. MSTest 4.0.1 is test-only. No real keyring lookup. |
+| 2026-12-19 · 2–4 | Settings round trips, terminal and credential fakes, errors and cancellation, temporary PEMs and scripted IMAP sessions with both required TLS modes. | Pin and login failures, reconnect, UIDVALIDITY changes, timeouts, concurrent selection, streaming and shutdown passed. Synthetic commands used EXAMINE and peek fetches. |
+| 2026-12-19 · 5–10 | Subprocess initialization, discovery, invalid calls, cancellation and EOF during a pending read. Synthetic folders, a 2,001-message scan, bounded body search, cursors, MIME, reply graphs and filesystem races. | All nine tool handlers also ran together over MailKit against scripted TLS. Metadata and body reads left the file section untouched. One explicit download decoded two chunks to the expected 49,155 bytes. |
+| 2026-12-19 · 11 | Validated the nine request/result example pairs against runtime schemas. Checked trust markers, malicious input, error redaction, tool hints and the read-only transcript. Ran locked restore, Release build and tests and the transitive vulnerability audit using the [standard commands](../AGENTS.md#verification-and-handoff) in a clean source copy. | 62 passed, 0 failed or skipped. Zero build warnings or errors. No known vulnerable packages reported by NuGet. Whitespace verification passed. |
+| 2026-12-19 · 12 | **Pending live verification.** No authorized test-only identity or interactive ChatGPT approval session was provided for this run. | No real credential or mail accessed. Keyring round trip, live Bridge compatibility and mail state, model behavior and the actual deny/approve prompts remain unverified. |
+| 2026-12-19 · 13 | Framework-dependent Release publish to a clean staging tree. Invoked the documented symlink outside the repository. Checked help, version, terminal guards, example settings with a public test PEM, closed-loopback failure, stdio handshake, nine tools and EOF. | Staged version 1.0.0 passed. Checked local links and anchors, external URL syntax, JSON, TOML and Bash syntax. No user installation changes. Desktop verification is still pending. |
 
 ## Definition of done
 

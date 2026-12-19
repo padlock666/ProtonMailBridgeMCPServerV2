@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/ProtonMailBridgeMcpServer/ProtonMailBridgeMcpServer.csproj" />
+    <PackageReference Include="MSTest" Version="4.0.1" />
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+    <None Include="../../docs/DESIGN.md" Link="DESIGN.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
