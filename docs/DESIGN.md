@@ -148,6 +148,12 @@ Prefer plain text. Return explicitly requested HTML only as an inert string. Nev
 
 **Limitations.** The marker and instructions are advisory. The server cannot verify the user's intent from tool arguments, enforce a client's approval policy, or govern other tools. Read-only calls can still expose unrelated messages. Review client permissions for shell, network and other integrations. See [MCP local server guidance](https://modelcontextprotocol.io/specification/latest/basic/security_best_practices), [OWASP MCP security guidance](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) and [prompt injection guidance](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html).
 
+### Optional Proton Mail skill
+
+The standalone [protonmail skill](../skills/protonmail/SKILL.md) supplies client instructions for the existing nine tools. Its [display metadata](../skills/protonmail/agents/openai.yaml) leaves automatic selection enabled. The skill adds no executable code, MCP registration, account settings or permissions. Its advice applies only when loaded. Server controls and static MCP instructions remain independent of it.
+
+Prefer the smallest read that answers the request. Check search coverage before claiming a latest or missing message. Select files by message and part identifiers, resolve ambiguity before saving and describe the selected file before the client approval prompt. Treat denials and uncertain saves as stopping points. Validate these decisions with synthetic scenarios separately from the live approval checks in [the plan](PLAN.md).
+
 ## Mail semantics
 
 ### Mailboxes and identifiers

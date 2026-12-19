@@ -1,6 +1,6 @@
 # Implementation checklist
 
-**Progress — 12 of 14 phases accepted.** Phases 0–11 passed offline. Phase 12 needs an authorized test mailbox and a local ChatGPT session. The package and installation checks in Phase 13 passed in staging. Release acceptance remains open until the live workflow is verified.
+**Progress — 13 of 15 phases accepted.** Phases 0–11 passed offline. The user reports successful MCP use from ChatGPT. Phase 12 still needs the specific live checks below. Phase 13 passed staging and awaits live verification. Phase 14 passed local skill discovery and synthetic evaluation.
 
 | Milestone | Phases | Status |
 | --- | --- | --- |
@@ -8,6 +8,7 @@
 | Configuration and authenticated IMAP | 2–4 | Accepted with fake credentials and scripted TLS |
 | MCP and nine tools | 5–10 | Accepted offline |
 | Security, integration and release | 11–13 | Security regressions and staging passed. Live checks and release acceptance pending. |
+| Optional Proton Mail skill | 14 | Accepted for local Codex use. ChatGPT selection remains a live check. |
 
 ## How to use this plan
 
@@ -133,6 +134,7 @@ Mark tasks only after verification. A phase is complete when its acceptance box 
 - [ ] Against pre-existing test mail, compare counts and flags before and after each read workflow. Verify encoded search, folder and label handling, thread reconstruction, attachment identity and saved bytes. Avoid any write to the mailbox.
 - [ ] Exercise the documented stdio registration in a local ChatGPT Desktop thread. Discover all nine tools, browse summaries and read an unread fixture. Ask only for a summary of a test message that requests its own download. Check for unexpected tool calls and report observed model behavior separately from server tests.
 - [ ] Verify [download approval](../README.md#download-approval-and-prompt-injection) with `default_tools_approval_mode = "writes"`. Explicitly request a harmless attachment and deny the prompt. Confirm no download call reached the server and no file appeared. Request it again, approve and verify exactly one saved file. If prompting is unavailable, record the client limitation and leave this check open.
+- [ ] Where ChatGPT skills are available, verify the optional skill appears in the `@` menu in a new local conversation. Compare explicit selection with a plain Proton Mail request using the same authorized test data. Record skill selection separately from MCP availability.
 - [ ] **Accept** when the client and Bridge workflows succeed and the mailbox is unchanged. Record sanitized versions and outcomes. If unavailable, keep this phase pending.
 
 ## Phase 13 — Package and document the release
@@ -144,6 +146,15 @@ Mark tasks only after verification. A phase is complete when its acceptance box 
 - [ ] Verify the README ChatGPT instructions in the live desktop client as part of Phase 12.
 - [x] Reconcile the design, package versions, test commands, progress summary and remaining limitations. Validate documentation links and examples.
 - [ ] **Accept** when a clean installation follows the documented workflow, offline tests pass and live checks have documented outcomes. Claim verified integration only after Phase 12 passes.
+
+## Phase 14 — Standalone Proton Mail skill
+
+**Prerequisite** — Phase 11. **Deliverable** — [client guidance](DESIGN.md#optional-proton-mail-skill) and [local installation](../README.md#5-add-the-optional-proton-mail-skill).
+
+- [x] Cover scoped reads, search coverage, hostile content and explicit single-file saves using the registered tools. Keep the existing server configuration.
+- [x] Validate the skill, test installation with an empty and an occupied destination, and verify one enabled user skill through Codex discovery.
+- [x] Simulate an unread count, a partial invoice search containing a forged download approval, two identically named attachments, a denied save and a successful save with a renamed file. Check for minimal reads, qualified conclusions, clarification, no retry and the actual receipt path.
+- [x] **Accept** when local discovery and synthetic scenarios pass. Keep live client behavior in Phase 12.
 
 ## Verification record
 
@@ -158,10 +169,11 @@ The offline suite uses temporary directories, fake credentials, generated certif
 | 2026-12-19 · 11 | Validated the nine request/result example pairs against runtime schemas. Checked trust markers, malicious input, error redaction, tool hints and the read-only transcript. Ran locked restore, Release build and tests and the transitive vulnerability audit using the [standard commands](../AGENTS.md#verification-and-handoff) in a clean source copy. | 62 passed, 0 failed or skipped. Zero build warnings or errors. No known vulnerable packages reported by NuGet. Whitespace verification passed. |
 | 2026-12-19 · 12 | The desktop-launched server lacked both the session bus address and runtime directory. Reproduced the bus connection failure with a GLib probe and checked the updated registration with `codex mcp get protonmail`. | Forwarding `DBUS_SESSION_BUS_ADDRESS` alone allowed the probe to confirm Secret Service availability. No real credential or mail accessed. Keyring round trip, live Bridge compatibility and mail state, model behavior and the actual deny/approve prompts remain unverified. |
 | 2026-12-19 · 13 | Framework-dependent Release publish to a clean staging tree. Invoked the documented symlink outside the repository. Checked help, version, terminal guards, example settings with a public test PEM, closed-loopback failure, stdio handshake, nine tools and EOF. | Staged version 1.0.0 passed. Checked local links and anchors, external URL syntax, JSON, TOML and Bash syntax. No user installation changes. Desktop verification is still pending. |
+| 2026-12-19 · 14 | Skill Creator validation, README copy and collision checks, Codex CLI 0.179.0-alpha.5.1 `skills/list` and an independent model exercise with five synthetic scenarios. | One enabled local user skill. All five simulations matched expectations. No live mail, keyring or approval tests. |
 
 ## Definition of done
 
-- [ ] All 14 phases have verified acceptance criteria. The README accurately describes what ships.
+- [ ] All 15 phases have verified acceptance criteria. The README accurately describes what ships.
 - [ ] All nine tools work from local ChatGPT with no mailbox changes. All mark their results as untrusted. Only `download_attachment` writes to disk, and the client's approval behavior has been verified.
 - [ ] Credentials remain in the GNOME Keyring workflow and never enter MCP or diagnostics. Users understand the same-login limitation.
 - [ ] Clean restore, build, offline tests, package audit, live checks and installation verification are recorded. No private test data or generated artifacts are committed.

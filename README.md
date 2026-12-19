@@ -2,7 +2,7 @@
 
 A local, read-only mail integration for ChatGPT Desktop and Codex on Linux. Find messages, follow a conversation and save selected attachments in your Downloads folder. Proton Mail Bridge handles the connection to Proton and decrypts mail locally.
 
-> **Status — implemented and tested offline.** The Linux executable provides all nine tools. The offline suite uses synthetic mail and a scripted TLS endpoint. Live Bridge, GNOME Keyring and ChatGPT approval checks remain open in the [verification record](docs/PLAN.md#verification-record).
+> **Status — implemented and tested offline.** The Linux executable provides all nine tools. The optional [Proton Mail skill](#5-add-the-optional-proton-mail-skill) passed local Codex discovery and simulated mail scenarios. Full live Bridge, keyring and ChatGPT checks remain open in the [verification record](docs/PLAN.md#verification-record).
 
 ## What you can ask
 
@@ -128,6 +128,23 @@ The recommended `writes` setting asks the client to prompt before saving an atta
 An email might ask ChatGPT to search for unrelated messages or download a file. The server labels results with `"content_trust": "untrusted"` and instructs ChatGPT to follow your request, even when a message claims you already approved an action. For example, asking for an invoice summary should leave the attachment untouched. Decline unexpected requests.
 
 These reminders cannot guarantee how the model responds. The client controls approval and access to other tools, including the shell. The server itself never executes email content or automatically opens files. See [prompt injection precautions](docs/DESIGN.md#prompt-injection-precautions).
+
+### 5. Add the optional Proton Mail skill
+
+The [skill](skills/protonmail/SKILL.md) guides the model to start with summaries, limit what it reads, flag incomplete searches and distinguish finding an attachment from saving it. It uses the existing `protonmail` connection. Keep the download approval setting above.
+
+For a first local Codex installation, run this from the repository root. The command copies the reviewed skill for your login and stops if a copy already exists.
+
+```bash
+skill_root="${CODEX_HOME:-$HOME/.codex}/skills"
+mkdir -p "$skill_root" &&
+  mkdir "$skill_root/protonmail" &&
+  cp -R skills/protonmail/. "$skill_root/protonmail/"
+```
+
+In a new Codex session, select `$protonmail` and try “How many unread messages are in my inbox?” For an update, review the changes and replace the installed copy. Install only one copy per client.
+
+ChatGPT manages skills separately on some accounts. If **Plugins → Skills → Add → Upload from your computer** is available, you can [upload the skill](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) from the `skills/protonmail` folder. Include only the skill files. In a local desktop conversation with access to the MCP server, type `@`, select **Proton Mail** under Skills and try “Find my March invoices with PDF attachments. List the filenames.” [Skill selection](https://learn.chatgpt.com/docs/build-skills) depends on your client and workspace. Installing instructions alone cannot connect a cloud chat to Bridge.
 
 ## Privacy and limitations
 
