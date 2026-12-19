@@ -113,10 +113,13 @@ In a local ChatGPT Desktop or Codex session, register the executable as a **stdi
 ```toml
 [mcp_servers.protonmail]
 command = "/home/YOUR_USER/.local/bin/protonmail-mcp"
+env_vars = ["DBUS_SESSION_BUS_ADDRESS"]
 default_tools_approval_mode = "writes"
 ```
 
-Start a new local thread and ask it to list mailboxes. The command needs no password or extra arguments. See [OpenAI's MCP configuration guide](https://developers.openai.com/codex/mcp/). Cloud-only chats cannot launch this local command directly.
+If you registered the server in the UI, add the same `env_vars` line to its existing entry. This forwards the desktop session bus address so libsecret can reach GNOME Keyring. Keep the password out of the environment and MCP settings.
+
+Restart the client, start a new local thread and ask it to list mailboxes. The command needs no extra arguments. See [OpenAI's MCP configuration guide](https://developers.openai.com/codex/mcp/). Cloud-only chats cannot launch this local command directly.
 
 ### Download approval and prompt injection
 
@@ -141,7 +144,7 @@ These reminders cannot guarantee how the model responds. The client controls app
 | Server missing from ChatGPT | Use an absolute executable path, check the .NET 10 runtime and open a new local thread. |
 | Bridge connection failed | Check that Bridge is running, signed in and listening on the configured IMAP port. |
 | Certificate rejected | Verify the certificate directly in Bridge and reconfigure the trusted public certificate. Keep TLS verification enabled. |
-| Credentials unavailable | Use the same logged-in GNOME session, unlock the keyring and run `test`. Reconfigure if the Bridge password changed. |
+| Credentials unavailable | Run `protonmail-mcp test` in your desktop terminal. If it succeeds but ChatGPT fails, check `env_vars` in the server entry above and restart the client. If the terminal check also fails, check the login keyring and Bridge credentials. |
 | Missing mail or repeated results | Check sync status, split address mode, All Mail visibility and overlapping labels. Narrow the date range. |
 | Attachment refused | Check file size, directory ownership and available disk space. The server rejects unsafe paths. |
 
