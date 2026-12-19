@@ -2,7 +2,7 @@
 
 A local, read-only mail integration for ChatGPT Desktop and Codex on Linux. Find messages, follow a conversation and save selected attachments in your Downloads folder. Proton Mail Bridge handles the connection to Proton and decrypts mail locally.
 
-> **Status — implemented and tested offline.** The Linux executable provides all nine tools. The optional [Proton Mail skill](#5-add-the-optional-proton-mail-skill) passed local Codex discovery and simulated mail scenarios. Full live Bridge, keyring and ChatGPT checks remain open in the [verification record](docs/PLAN.md#verification-record).
+> **Status — live Bridge and ChatGPT Desktop verification passed on Linux.** All nine tools appeared in ChatGPT Desktop. In the [summary-only test](docs/LIVE.md#client-behavior), ChatGPT described the email’s download instruction without attempting a save. The message stayed unread. The owner also verified both denied and approved downloads. See the [verification record](docs/PLAN.md#verification-record) for scope and limitations.
 
 ## What you can ask
 
@@ -45,7 +45,7 @@ All components run under your existing desktop login. The C# 14 console app targ
 ### 1. Prepare Linux and Bridge
 
 - Use Linux x64 with a GNOME desktop session, an unlocked login keyring, Secret Service and `libsecret-1.so.0`.
-- Install the [.NET 10 SDK](https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu-install) to build from source. Use SDK 10.0.116 or a newer patch in the 10.0.1xx feature band, as selected by `global.json`. The published executable requires the .NET 10 runtime.
+- Install the [.NET 10 SDK](https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu-install) to build from source. Use SDK 10.0.400 or a later 10.0 feature band or patch, as selected by [global.json](global.json). The published executable requires the .NET 10 runtime.
 - Install [Proton Mail Bridge](https://proton.me/support/protonmail-bridge-install) with an eligible paid Proton Mail plan. Sign in, let the mailbox synchronize and keep Bridge running.
 - In Bridge, open **Mailbox details**. Note the IMAP username, port and connection mode. Use the [Bridge-generated password](https://proton.me/support/invalid-password-error-setting-email-client) only in the local setup prompt.
 - Use [Bridge settings](https://proton.me/support/comprehensive-guide-to-bridge-settings) to export its TLS certificate into a private location. The server needs only the public certificate. Keep any exported private key out of the project and the MCP configuration.
@@ -163,6 +163,7 @@ ChatGPT manages skills separately on some accounts. If **Plugins → Skills → 
 | Certificate rejected | Verify the certificate directly in Bridge and reconfigure the trusted public certificate. Keep TLS verification enabled. |
 | Credentials unavailable | Run `protonmail-mcp test` in your desktop terminal. If it succeeds but ChatGPT fails, check `env_vars` in the server entry above and restart the client. If the terminal check also fails, check the login keyring and Bridge credentials. |
 | Missing mail or repeated results | Check sync status, split address mode, All Mail visibility and overlapping labels. Narrow the date range. |
-| Attachment refused | Check file size, directory ownership and available disk space. The server rejects unsafe paths. |
+| Download directory rejected as unsafe | Check that the destination belongs to you and no path component is a symlink. If you created the default folder yourself and it is for private use, run `chmod 700 -- "$HOME/Downloads/ProtonMail"`. Apply this only to the destination. Parent directories must belong to you or root and cannot be group- or world-writable unless sticky. The server rechecks permissions on each save. |
+| Other attachment failures | Check the decoded file size limit and available disk space. |
 
 See the [technical design](docs/DESIGN.md) for exact contracts and [implementation plan](docs/PLAN.md) for verification status.

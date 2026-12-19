@@ -50,6 +50,16 @@ public sealed class ThreadTests
         Assert.IsNotEmpty(lone.Warnings);
         Assert.AreEqual(id, lone.Items.Single().MessageId);
         session.Items[0] = seed with { InternetId = "id", References = ["missing"] };
+        var missingParent = await tools.Threads.GetAsync(new(id), Token);
+        Assert.IsTrue(missingParent.Partial);
+        Assert.AreEqual("Referenced parent unavailable.", missingParent.Warnings.Single());
+        var retained = missingParent.Items.Single();
+        Assert.AreEqual(id, retained.MessageId);
+        Assert.AreEqual(seed.Unread, retained.Unread);
+        Assert.AreEqual(seed.Starred, retained.Starred);
+        Assert.IsNull(retained.Body);
+        Assert.IsEmpty(session.Reads);
+
         session.Folders = [.. session.Folders, new("Sent", '/', true)];
         session.Inaccessible.Add("Sent");
         var incomplete = await tools.Threads.GetAsync(new(id), Token);

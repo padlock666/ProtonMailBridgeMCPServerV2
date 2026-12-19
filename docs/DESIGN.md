@@ -1,6 +1,6 @@
 # Technical design for Proton Mail Bridge MCP Server
 
-**Status** — implemented for Linux x64 and tested offline. Live Bridge and desktop compatibility remain unverified. [PLAN.md](PLAN.md) tracks delivery. [README.md](../README.md) describes the user workflow.
+**Status** — implemented for Linux x64. Offline checks and live Bridge and ChatGPT Desktop verification passed. Phase 13 release acceptance remains open. [PLAN.md](PLAN.md) tracks delivery. [README.md](../README.md) describes the user workflow.
 
 ## Product boundary
 
@@ -52,7 +52,7 @@ The desktop process launched by ChatGPT performs the download. File bytes flow d
 
 ### Technology and repository layout
 
-Target Linux x64, C# 14 and `net10.0`. Use a framework-dependent console executable with assembly name `protonmail-mcp`. Keep one production assembly and one test assembly. Enable nullable references, implicit usings, built-in analyzers and warnings as errors in shared build settings. Pin an installed 10.0 SDK feature band in `global.json` with patch roll-forward. Commit dependency lock files and retain [NuGet transitive auditing](https://learn.microsoft.com/en-us/dotnet/core/compatibility/sdk/10.0/nugetaudit-transitive-packages).
+Target Linux x64, C# 14 and `net10.0`. Use a framework-dependent console executable with assembly name `protonmail-mcp`. Keep one production assembly and one test assembly. Enable nullable references, implicit usings, built-in analyzers and warnings as errors in shared build settings. [global.json](../global.json) selects SDK 10.0.400 with `latestFeature` roll-forward within 10.0. Commit dependency lock files and retain [NuGet transitive auditing](https://learn.microsoft.com/en-us/dotnet/core/compatibility/sdk/10.0/nugetaudit-transitive-packages).
 
 ```text
 ProtonMailBridgeMcpServer.slnx
