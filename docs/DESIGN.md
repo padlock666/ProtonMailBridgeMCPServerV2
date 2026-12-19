@@ -1,6 +1,6 @@
 # Technical design for Proton Mail Bridge MCP Server
 
-**Status** — implemented for Linux x64. Offline checks and live Bridge and ChatGPT Desktop verification passed. Phase 13 release acceptance remains open. [PLAN.md](PLAN.md) tracks delivery. [README.md](../README.md) describes the user workflow.
+**Status** — version 1.0.0 accepted for Linux x64. Offline checks and live Bridge and ChatGPT Desktop verification passed. [PLAN.md](PLAN.md#verification-record) records the results and limitations. [README.md](../README.md) describes the user workflow.
 
 ## Product boundary
 

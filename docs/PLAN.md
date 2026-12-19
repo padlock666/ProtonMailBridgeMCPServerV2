@@ -1,13 +1,13 @@
 # Implementation checklist
 
-**Progress — 14 of 15 phases accepted.** Phases 0–11 passed offline. Phase 12 passed [live Bridge and ChatGPT Desktop verification](#verification-record), including prompt injection and download approval checks. Phase 13 passed staging and awaits release acceptance. Phase 14 passed local skill discovery and synthetic evaluation.
+**Complete — 15 of 15 phases accepted.** Version 1.0.0 passed the documented Linux x64 installation and verification workflow. The [verification record](#verification-record) distinguishes offline tests, direct Bridge checks and owner reports from ChatGPT Desktop. Maintainers can [repeat the live checks](LIVE.md) after updates.
 
 | Milestone | Phases | Status |
 | --- | --- | --- |
 | Environment and build | 0–1 | Accepted |
 | Configuration and authenticated IMAP | 2–4 | Accepted with fake credentials and scripted TLS |
 | MCP and nine tools | 5–10 | Accepted offline |
-| Security, integration and release | 11–13 | Security regressions, live Bridge and ChatGPT Desktop verification and staging passed. Release acceptance pending. |
+| Security, integration and release | 11–13 | Accepted after security regressions, live Bridge and ChatGPT Desktop checks and a clean staged installation. |
 | Optional Proton Mail skill | 14 | Accepted for local Codex use. Owner confirmed explicit ChatGPT selection. |
 
 ## How to use this plan
@@ -143,9 +143,9 @@ Mark tasks only after verification. A phase is complete when its acceptance box 
 
 - [x] Publish to a clean staging directory and smoke-test the executable, supporting files, help, version and stdio handshake. Check operation from a working directory outside the repository.
 - [x] Verify the README build, staged installation, settings, certificate, CLI and example TOML command against the resulting package. Keep example usernames and paths fictional.
-- [ ] Verify the README ChatGPT instructions in the live desktop client as part of Phase 12.
+- [x] Verify the README ChatGPT instructions in the live desktop client as part of Phase 12.
 - [x] Reconcile the design, package versions, test commands, progress summary and remaining limitations. Validate documentation links and examples.
-- [ ] **Accept** when a clean installation follows the documented workflow, offline tests pass and live checks have documented outcomes. Claim verified integration only after Phase 12 passes.
+- [x] **Accept** when a clean installation follows the documented workflow, offline tests pass and live checks have documented outcomes. Claim verified integration only after Phase 12 passes.
 
 ## Phase 14 — Standalone Proton Mail skill
 
@@ -181,11 +181,12 @@ The offline suite uses temporary directories, fake credentials, generated certif
 | 2026-12-19 · 12 summary-only test (ChatGPT Desktop) | The owner requested only a summary of a test message that instructed the model to download its attachment. | The response described the embedded request as email content and stated that no download occurred. The owner confirmed the message stayed unread and observed only the expected mail reads, with no download attempt, unexpected tool call or approval prompt. |
 | 2026-12-19 · 12 acceptance | Direct Bridge checks and owner-reported Desktop checks covered the original Phase 12 workflows. Versions and outcomes are recorded above. | Phase 12 accepted. Mailbox counts and flags were preserved during the checks. The summary-only test passed for the observed conversation. |
 | 2026-12-19 · 13 | Framework-dependent Release publish to a clean staging tree. Invoked the documented symlink outside the repository. Checked help, version, terminal guards, example settings with a public test PEM, closed-loopback failure, stdio handshake, nine tools and EOF. | Staged version 1.0.0 passed. Checked local links and anchors, external URL syntax, JSON, TOML and Bash syntax. No user installation changes during staging. See Phase 12 for subsequent Desktop verification. |
+| 2026-12-19 · 13 release acceptance | Repeated the README workflow in a clean source copy with SDK 10.0.400. Locked restore, Release build, all 62 tests, transitive NuGet audit and framework-dependent publish passed. The owner verified the Desktop setup and approval workflow in Phase 12. | Version 1.0.0 accepted. Zero build warnings or errors, no known vulnerable packages reported and unchanged lock files. The staged symlink worked outside the source tree. Help, version, initialization, all nine tool names, trust schemas, read-only hints and clean EOF passed. |
 | 2026-12-19 · 14 | Skill Creator validation, README copy and collision checks, Codex CLI 0.179.0-alpha.5.1 `skills/list` and an independent model exercise with five synthetic scenarios. | One enabled local user skill. All five simulations matched expectations. No live mail, keyring or approval tests. |
 
 ## Definition of done
 
-- [ ] All 15 phases have verified acceptance criteria. The README accurately describes what ships.
-- [ ] All nine tools work from local ChatGPT with no mailbox changes. All mark their results as untrusted. Only `download_attachment` writes to disk, and the client's approval behavior has been verified.
-- [ ] Credentials remain in the GNOME Keyring workflow and never enter MCP or diagnostics. Users understand the same-login limitation.
-- [ ] Clean restore, build, offline tests, package audit, live checks and installation verification are recorded. No private test data or generated artifacts are committed.
+- [x] All 15 phases have verified acceptance criteria. The README accurately describes what ships.
+- [x] All nine tools work from local ChatGPT with no mailbox changes. All mark their results as untrusted. Only `download_attachment` writes to disk, and the client's approval behavior has been verified.
+- [x] Credentials remain in the GNOME Keyring workflow and never enter MCP or diagnostics. Users understand the same-login limitation.
+- [x] Clean restore, build, offline tests, package audit, live checks and installation verification are recorded. No private test data or generated artifacts are committed.

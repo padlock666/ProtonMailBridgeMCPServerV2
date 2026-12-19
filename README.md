@@ -2,7 +2,7 @@
 
 A local, read-only mail integration for ChatGPT Desktop and Codex on Linux. Find messages, follow a conversation and save selected attachments in your Downloads folder. Proton Mail Bridge handles the connection to Proton and decrypts mail locally.
 
-> **Status — live Bridge and ChatGPT Desktop verification passed on Linux.** All nine tools appeared in ChatGPT Desktop. In the [summary-only test](docs/LIVE.md#client-behavior), ChatGPT described the email’s download instruction without attempting a save. The message stayed unread. The owner also verified both denied and approved downloads. See the [verification record](docs/PLAN.md#verification-record) for scope and limitations.
+> **Version 1.0.0 — verified on Linux x64.** All 15 project phases are complete. The [verification record](docs/PLAN.md#verification-record) covers the release build, live Bridge reads, ChatGPT Desktop and download approval.
 
 ## What you can ask
 
@@ -166,4 +166,4 @@ ChatGPT manages skills separately on some accounts. If **Plugins → Skills → 
 | Download directory rejected as unsafe | Check that the destination belongs to you and no path component is a symlink. If you created the default folder yourself and it is for private use, run `chmod 700 -- "$HOME/Downloads/ProtonMail"`. Apply this only to the destination. Parent directories must belong to you or root and cannot be group- or world-writable unless sticky. The server rechecks permissions on each save. |
 | Other attachment failures | Check the decoded file size limit and available disk space. |
 
-See the [technical design](docs/DESIGN.md) for exact contracts and [implementation plan](docs/PLAN.md) for verification status.
+See the [technical design](docs/DESIGN.md) for the tool contracts. Maintainers can use the [optional live verification guide](docs/LIVE.md) to repeat the integration checks after an update.
